@@ -1148,6 +1148,23 @@ TEST_F(DateTimeFunctionsTest, getTimestampAnsi) {
           "try(get_timestamp(c0, 'yyyy-MM-dd'))",
           std::optional<StringView>("malformed input")),
       std::nullopt);
+
+  VELOX_ASSERT_USER_THROW(
+      getTimestamp("2020/01/24", "AA/MM/dd"), "Specifier A is not supported");
+
+  // The legacy formatter returns NULL for an invalid pattern but still throws
+  // on malformed input in ANSI mode.
+  queryCtx_->testingOverrideConfigUnsafe({
+      {SparkQueryConfig::qualify(SparkQueryConfig::kAnsiEnabled), "true"},
+      {SparkQueryConfig::qualify(SparkQueryConfig::kLegacyDateFormatter),
+       "true"},
+  });
+  EXPECT_EQ(getTimestamp("2020/01/24", "AA/MM/dd"), std::nullopt);
+  VELOX_ASSERT_USER_THROW(
+      getTimestamp("malformed input", "yyyy-MM-dd"), "Invalid date format");
+  VELOX_ASSERT_USER_THROW(
+      getTimestampConstantFormat("malformed input", "yyyy-MM-dd"),
+      "Invalid date format");
 }
 
 TEST_F(DateTimeFunctionsTest, hour) {
