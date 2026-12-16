@@ -476,9 +476,11 @@ struct GetTimestampFunction {
       }
     }
     auto dateTimeResult = formatter_->parse(std::string_view(input));
-    // A parsing error returns NULL, or throws when ANSI mode is enabled.
     if (dateTimeResult.hasError()) {
-      ansiUserFail(ansiEnabled_, "{}", dateTimeResult.error().message());
+      if (ansiEnabled_) {
+        SPARK_USER_FAIL(
+            kCannotParseTimestamp, "{}", dateTimeResult.error().message());
+      }
       return false;
     }
     toGMTWithGapCorrection(

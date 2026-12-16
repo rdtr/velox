@@ -189,8 +189,9 @@ These functions support TIMESTAMP and DATE input types.
     <https://spark.apache.org/docs/latest/sql-ref-datetime-pattern.html>`_.
     An invalid ``dateFormat`` returns NULL with the legacy formatter and throws
     an error with the default formatter, regardless of ANSI mode.
-    If ``string`` does not match a valid ``dateFormat``, the function throws an
-    error when ``spark.ansi_enabled`` is true and returns NULL otherwise. ::
+    If ``string`` does not match a valid ``dateFormat``, the function throws
+    ``SPARK:CANNOT_PARSE_TIMESTAMP`` when ``spark.ansi_enabled`` is true and
+    returns NULL otherwise. ::
 
         SELECT get_timestamp('1970-01-01', 'yyyy-MM-dd');  -- timestamp `1970-01-01`
         SELECT get_timestamp('1970-01-01', 'yyyy-MM');  -- NULL (ANSI OFF) / ERROR (ANSI ON)

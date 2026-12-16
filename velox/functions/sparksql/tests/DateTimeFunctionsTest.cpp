@@ -1130,17 +1130,23 @@ TEST_F(DateTimeFunctionsTest, getTimestampAnsi) {
   EXPECT_EQ(getTimestamp("1970-01-01", std::nullopt), std::nullopt);
 
   // A parsing error throws, with a constant or non-constant format.
-  VELOX_ASSERT_USER_THROW(
+  VELOX_ASSERT_USER_THROW_CODE(
       getTimestamp("1970-01-01 06:10:59.019", "HH:mm:ss.SSS"),
+      spark_error_code::kCannotParseTimestamp,
       "Invalid date format");
-  VELOX_ASSERT_USER_THROW(
+  VELOX_ASSERT_USER_THROW_CODE(
       getTimestampConstantFormat("1970-01-01 06:10:59.019", "HH:mm:ss.SSS"),
+      spark_error_code::kCannotParseTimestamp,
       "Invalid date format");
-  VELOX_ASSERT_USER_THROW(
-      getTimestamp("malformed input", "yyyy-MM-dd"), "Invalid date format");
+  VELOX_ASSERT_USER_THROW_CODE(
+      getTimestamp("malformed input", "yyyy-MM-dd"),
+      spark_error_code::kCannotParseTimestamp,
+      "Invalid date format");
   // A field value out of range.
-  VELOX_ASSERT_USER_THROW(
-      getTimestamp("2020-13-01", "yyyy-MM-dd"), "Invalid date format");
+  VELOX_ASSERT_USER_THROW_CODE(
+      getTimestamp("2020-13-01", "yyyy-MM-dd"),
+      spark_error_code::kCannotParseTimestamp,
+      "Invalid date format");
 
   // try() turns the error into NULL.
   EXPECT_EQ(
@@ -1160,10 +1166,13 @@ TEST_F(DateTimeFunctionsTest, getTimestampAnsi) {
        "true"},
   });
   EXPECT_EQ(getTimestamp("2020/01/24", "AA/MM/dd"), std::nullopt);
-  VELOX_ASSERT_USER_THROW(
-      getTimestamp("malformed input", "yyyy-MM-dd"), "Invalid date format");
-  VELOX_ASSERT_USER_THROW(
+  VELOX_ASSERT_USER_THROW_CODE(
+      getTimestamp("malformed input", "yyyy-MM-dd"),
+      spark_error_code::kCannotParseTimestamp,
+      "Invalid date format");
+  VELOX_ASSERT_USER_THROW_CODE(
       getTimestampConstantFormat("malformed input", "yyyy-MM-dd"),
+      spark_error_code::kCannotParseTimestamp,
       "Invalid date format");
 }
 
